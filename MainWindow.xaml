@@ -1,0 +1,312 @@
+﻿<Window x:Class="HardwareInfoApp.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:HardwareInfoApp"
+        mc:Ignorable="d"
+        Title="Donanım Bilgileri" Height="700" Width="900" 
+        MinHeight="600" MinWidth="800"
+        WindowStartupLocation="CenterScreen">
+    
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Header with buttons -->
+        <Border Grid.Row="0" Background="#2C3E50" Padding="15">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                
+                <TextBlock Grid.Column="0" Text="Donanım Bilgileri" 
+                          FontSize="20" FontWeight="Bold" 
+                          Foreground="White" VerticalAlignment="Center"/>
+                
+                <StackPanel Grid.Column="1" Orientation="Horizontal">
+                    <Button Name="RefreshButton" Content="🔄 Yenile" 
+                            Command="{Binding RefreshCommand}"
+                            Background="#3498DB" Foreground="White" 
+                            Padding="15,8" BorderThickness="0" 
+                            FontWeight="SemiBold" Cursor="Hand"
+                            Margin="0,0,10,0"/>
+                    
+                    <Button Name="SaveButton" Content="💾 Kaydet" 
+                            Command="{Binding SaveCommand}"
+                            Background="#27AE60" Foreground="White" 
+                            Padding="15,8" BorderThickness="0" 
+                            FontWeight="SemiBold" Cursor="Hand"
+                            Margin="0,0,10,0"/>
+                    
+                    <Button Name="AboutButton" Content="ℹ️ Hakkında" 
+                            Click="AboutButton_Click"
+                            Background="#9B59B6" Foreground="White" 
+                            Padding="15,8" BorderThickness="0" 
+                            FontWeight="SemiBold" Cursor="Hand"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- Main content area -->
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="20">
+            <StackPanel>
+                
+                <!-- Loading indicator -->
+                <Border Background="#ECF0F1" CornerRadius="5" Padding="15"
+                        Visibility="{Binding IsLoading, Converter={StaticResource BooleanToVisibilityConverter}}">
+                    <StackPanel Orientation="Horizontal">
+                        <ProgressBar IsIndeterminate="True" Width="200" Height="20"/>
+                        <TextBlock Text="{Binding LoadingProgress}" VerticalAlignment="Center" 
+                                  FontWeight="Medium" Foreground="#34495E"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- Error message -->
+                <Border Background="#E74C3C" CornerRadius="5" Padding="15"
+                        Visibility="{Binding HasError, Converter={StaticResource BooleanToVisibilityConverter}}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Text="{Binding ErrorMessage}" 
+                                  Foreground="White" FontWeight="Medium" TextWrapping="Wrap"/>
+                        <Button Grid.Column="1" Content="✕" 
+                                Click="DismissError_Click"
+                                Background="Transparent" Foreground="White" 
+                                BorderThickness="0" FontSize="16" 
+                                Width="30" Height="30" Cursor="Hand"/>
+                    </Grid>
+                </Border>
+
+                <!-- CPU Information -->
+                <GroupBox Header="🖥️ İşlemci (CPU)" Style="{StaticResource HardwareGroupBoxStyle}">
+                    <Grid Margin="10">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        
+                        <TextBlock Grid.Row="0" Text="{Binding CpuDisplayText}" 
+                                  FontSize="14" FontWeight="Medium" 
+                                  Foreground="#2C3E50" TextWrapping="Wrap"/>
+                        
+                        <TextBlock Grid.Row="1" Text="{Binding HardwareInfo.Cpu.Manufacturer}" 
+                                  FontSize="12" Foreground="#7F8C8D" 
+                                  Margin="0,5,0,0"/>
+                    </Grid>
+                </GroupBox>
+
+                <!-- GPU Information -->
+                <GroupBox Header="🎮 Ekran Kartı (GPU)" Style="{StaticResource HardwareGroupBoxStyle}">
+                    <Grid Margin="10">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        
+                        <TextBlock Grid.Row="0" Text="{Binding GpuDisplayText}" 
+                                  FontSize="14" FontWeight="Medium" 
+                                  Foreground="#2C3E50" TextWrapping="Wrap"/>
+                        
+                        <ItemsControl Grid.Row="1" ItemsSource="{Binding HardwareInfo.Gpus}" 
+                                     Margin="0,5,0,0">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding Manufacturer}" 
+                                              FontSize="12" Foreground="#7F8C8D"/>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </Grid>
+                </GroupBox>
+
+                <!-- RAM Information -->
+                <GroupBox Header="🧠 Bellek (RAM)" Style="{StaticResource HardwareGroupBoxStyle}">
+                    <Grid Margin="10">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        
+                        <TextBlock Grid.Row="0" Text="{Binding RamDisplayText}" 
+                                  FontSize="14" FontWeight="Medium" 
+                                  Foreground="#2C3E50" TextWrapping="Wrap"/>
+                        
+                        <ProgressBar Grid.Row="1" Height="20" Margin="0,10,0,5"
+                                    Value="{Binding HardwareInfo.Ram.UsagePercentage}"
+                                    Maximum="100" Background="#ECF0F1" 
+                                    Foreground="#E67E22"/>
+                        
+                        <TextBlock Grid.Row="2" 
+                                  Text="{Binding HardwareInfo.Ram.UsagePercentage, StringFormat='Kullanım: {0:F1}%'}" 
+                                  FontSize="12" Foreground="#7F8C8D" HorizontalAlignment="Center"/>
+                        
+                        <!-- RAM Modules -->
+                        <ItemsControl Grid.Row="3" ItemsSource="{Binding HardwareInfo.Ram.Modules}" 
+                                     Margin="0,10,0,0">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Background="#F8F9FA" CornerRadius="3" 
+                                           Padding="10" Margin="0,0,0,5">
+                                        <Grid>
+                                            <Grid.RowDefinitions>
+                                                <RowDefinition Height="Auto"/>
+                                                <RowDefinition Height="Auto"/>
+                                            </Grid.RowDefinitions>
+                                            
+                                            <TextBlock Grid.Row="0" 
+                                                      Text="{Binding Model}" 
+                                                      FontSize="14" FontWeight="Medium" 
+                                                      Foreground="#2C3E50"/>
+                                            
+                                            <StackPanel Grid.Row="1" Orientation="Horizontal" 
+                                                       Margin="0,5,0,0">
+                                                <TextBlock Text="{Binding Manufacturer}" 
+                                                          FontSize="12" Foreground="#7F8C8D"
+                                                          Margin="0,0,15,0"/>
+                                                <TextBlock Text="{Binding Capacity, Converter={StaticResource StorageSizeConverter}}" 
+                                                          FontSize="12" Foreground="#7F8C8D"
+                                                          Margin="0,0,15,0"/>
+                                                <TextBlock Text="{Binding MemoryType}" 
+                                                          FontSize="12" Foreground="#7F8C8D"
+                                                          Margin="0,0,15,0"/>
+                                                <TextBlock Text="{Binding Speed, StringFormat={}{0} MHz}" 
+                                                          FontSize="12" Foreground="#7F8C8D"/>
+                                            </StackPanel>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </Grid>
+                </GroupBox>
+
+                <!-- Motherboard Information -->
+                <GroupBox Header="🔧 Anakart" Style="{StaticResource HardwareGroupBoxStyle}">
+                    <Grid Margin="10">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        
+                        <TextBlock Grid.Row="0" Text="{Binding MotherboardDisplayText}" 
+                                  FontSize="14" FontWeight="Medium" 
+                                  Foreground="#2C3E50" TextWrapping="Wrap"/>
+                        
+                        <TextBlock Grid.Row="1" 
+                                  Text="{Binding HardwareInfo.Motherboard.BiosVersion, StringFormat='BIOS: {0}'}" 
+                                  FontSize="12" Foreground="#7F8C8D" 
+                                  Margin="0,5,0,0"/>
+                    </Grid>
+                </GroupBox>
+
+                <!-- Storage Information -->
+                <GroupBox Header="💾 Depolama" Style="{StaticResource HardwareGroupBoxStyle}">
+                    <Grid Margin="10">
+                        <ItemsControl ItemsSource="{Binding HardwareInfo.StorageDevices}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Background="#F8F9FA" CornerRadius="3" 
+                                           Padding="10" Margin="0,0,0,5">
+                                        <Grid>
+                                            <Grid.RowDefinitions>
+                                                <RowDefinition Height="Auto"/>
+                                                <RowDefinition Height="Auto"/>
+                                            </Grid.RowDefinitions>
+                                            
+                                            <TextBlock Grid.Row="0" 
+                                                      Text="{Binding Name}" 
+                                                      FontSize="14" FontWeight="Medium" 
+                                                      Foreground="#2C3E50"/>
+                                            
+                                            <StackPanel Grid.Row="1" Orientation="Horizontal" 
+                                                       Margin="0,5,0,0">
+                                                <TextBlock Text="{Binding Size, Converter={StaticResource StorageSizeConverter}}" 
+                                                          FontSize="12" Foreground="#7F8C8D"
+                                                          Margin="0,0,15,0"/>
+                                                <TextBlock Text="{Binding MediaType}" 
+                                                          FontSize="12" Foreground="#7F8C8D"
+                                                          Margin="0,0,15,0"/>
+                                                <TextBlock Text="{Binding HealthStatus}" 
+                                                          FontSize="12" Foreground="#27AE60"/>
+                                            </StackPanel>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </Grid>
+                </GroupBox>
+
+                <!-- Operating System Information -->
+                <GroupBox Header="💻 İşletim Sistemi" Style="{StaticResource HardwareGroupBoxStyle}">
+                    <Grid Margin="10">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        
+                        <TextBlock Grid.Row="0" Text="{Binding OperatingSystemDisplayText}" 
+                                  FontSize="14" FontWeight="Medium" 
+                                  Foreground="#2C3E50" TextWrapping="Wrap"/>
+                        
+                        <TextBlock Grid.Row="1" Text="{Binding HardwareInfo.OperatingSystem.Architecture}" 
+                                  FontSize="12" Foreground="#7F8C8D" 
+                                  Margin="0,5,0,0"/>
+                        
+                        <TextBlock Grid.Row="2" Text="{Binding OperatingSystemInstallDate}" 
+                                  FontSize="12" Foreground="#7F8C8D" 
+                                  Margin="0,2,0,0"/>
+                    </Grid>
+                </GroupBox>
+
+                <!-- PSU Information -->
+                <GroupBox Header="⚡ Güç Kaynağı (PSU)" Style="{StaticResource HardwareGroupBoxStyle}">
+                    <Grid Margin="10">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        
+                        <TextBlock Grid.Row="0" Text="{Binding PsuDisplayText}" 
+                                  FontSize="14" FontWeight="Medium" 
+                                  Foreground="#2C3E50" TextWrapping="Wrap"/>
+                        
+                        <TextBlock Grid.Row="1" 
+                                  Text="{Binding HardwareInfo.Psu.IsDetected, Converter={StaticResource BooleanToDetectionStatusConverter}}" 
+                                  FontSize="12" Foreground="#7F8C8D" 
+                                  Margin="0,5,0,0"/>
+                    </Grid>
+                </GroupBox>
+
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- Status bar -->
+        <Border Grid.Row="2" Background="#34495E" Padding="15,10">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                
+                <TextBlock Grid.Column="0" Text="{Binding StatusMessage}" 
+                          Foreground="White" VerticalAlignment="Center"/>
+                
+                <TextBlock Grid.Column="1" Text="{Binding LastUpdatedText}" 
+                          Foreground="#BDC3C7" VerticalAlignment="Center" 
+                          FontSize="12"/>
+            </Grid>
+        </Border>
+
+    </Grid>
+</Window>

@@ -1,0 +1,13 @@
+{
+  "version": 2,
+  "dgSpecHash": "92DzDeILIAt04I0js0oIAs1vrUKYKXP2OQVGKWev/TJ5GB1RiFsjsrKZygn1+G5mduHIXwjBLYH6YYhKEo23og==",
+  "success": true,
+  "projectFilePath": "C:\\Users\\netro\\OneDrive\\Desktop\\Bilgi\\HardwareInfoApp\\HardwareInfoApp.csproj",
+  "expectedPackageFiles": [
+    "C:\\Users\\netro\\.nuget\\packages\\microsoft.extensions.dependencyinjection\\9.0.9\\microsoft.extensions.dependencyinjection.9.0.9.nupkg.sha512",
+    "C:\\Users\\netro\\.nuget\\packages\\microsoft.extensions.dependencyinjection.abstractions\\9.0.9\\microsoft.extensions.dependencyinjection.abstractions.9.0.9.nupkg.sha512",
+    "C:\\Users\\netro\\.nuget\\packages\\system.codedom\\9.0.9\\system.codedom.9.0.9.nupkg.sha512",
+    "C:\\Users\\netro\\.nuget\\packages\\system.management\\9.0.9\\system.management.9.0.9.nupkg.sha512"
+  ],
+  "logs": []
+}
